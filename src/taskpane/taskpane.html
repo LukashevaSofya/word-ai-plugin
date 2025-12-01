@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Word AI Plugin</title>
+
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+    <link rel="stylesheet" href="taskpane.css" type="text/css" />
+</head>
+
+<body>
+    <main id="app-body" style="display: none; flex-direction: column;">
+        <h2>Word AI Ассистент</h2>
+
+        <div class="settings-section">
+            <label for="apiKey">OpenRouter API Ключ:</label>
+            <input type="password" id="apiKey" placeholder="Введите ваш ключ..." />
+            <button id="saveKey">Сохранить</button>
+        </div>
+
+        <hr />
+
+        <div class="feature-section">
+            <h3>Задать вопрос модели</h3>
+            <textarea id="question" rows="4" placeholder="Спросите что-нибудь у модели..."></textarea>
+            <button id="askButton">Спросить</button>
+            <div id="answer" class="response-area"></div>
+        </div>
+
+        <hr />
+
+        <div class="feature-section">
+            <h3>Улучшить текст</h3>
+            <button id="improveButton">Улучшить выделенный текст</button>
+            <div id="suggestion-box" style="display:none;">
+                <h4>Предложенная версия:</h4>
+                <div id="suggestion" class="response-area"></div>
+                <button id="applyButton">Применить</button>
+                <button id="cancelButton">Отменить</button>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
