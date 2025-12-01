@@ -159,3 +159,4 @@ function cancelSuggestion() {
   if (suggestionBox) suggestionBox.style.display = "none";
   suggestedTextCache = "";
 }// trigger 
+// trigger5 
