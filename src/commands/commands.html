@@ -1,18 +1,26 @@
 <!-- Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT License. -->
-
 <!DOCTYPE html>
 <html>
-
 <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Word AI Plugin Commands</title>
+    
     <!-- Office JavaScript API -->
     <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 </head>
-
 <body>
-  
+    <!-- 
+        Этот файл отвечает за выполнение команд из контекстного меню.
+        Веб-пак автоматически подключит скомпилированный commands.js файл.
+        
+        Команды доступные в контекстном меню:
+        - onImproveSelection: Улучшить выделенный текст с ИИ
+        - onTranslateSelection: Перевести выделенный текст (опционально) 
+        - onProcessSelection: Обработать выделенный текст (опционально)
+    -->
+    
+    <!-- Webpack автоматически добавит сюда ссылку на скомпилированный commands.js -->
 </body>
-
 </html>

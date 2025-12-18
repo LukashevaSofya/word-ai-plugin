@@ -1,65 +1,296 @@
+/* Основные стили */
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    padding: 15px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding: 15px;
+  margin: 0;
+  background-color: #f8f9fa;
+  line-height: 1.4;
+  font-size: 14px;
 }
 
-.settings-section, .feature-section {
-    margin-bottom: 20px;
+/* Основной контейнер */
+.ms-welcome__main {
+  display: flex !important;
+  flex-direction: column;
+  height: 100vh;
+  gap: 15px;
 }
 
+/* Заголовки */
 h2 {
-    margin-top: 0;
-    margin-bottom: 10px;
+  margin: 0 0 15px 0;
+  color: #323130;
+  font-size: 18px;
+  font-weight: 600;
+  border-bottom: 2px solid #0078d4;
+  padding-bottom: 8px;
 }
 
 h3 {
-    margin-top: 0;
-    margin-bottom: 8px;
+  margin: 0 0 10px 0;
+  color: #605e5c;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-input[type="password"], textarea {
-    width: 100%;
-    padding: 8px;
-    box-sizing: border-box;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    margin-bottom: 10px;
-    font-family: inherit;
-    font-size: 14px;
+/* Секции */
+.settings-section {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  margin-bottom: 15px;
 }
 
+.feature-section {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Поля ввода */
+input[type="password"],
+textarea {
+  width: 100%;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid #d1d1d1;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  background: white;
+}
+
+input[type="password"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: #0078d4;
+  box-shadow: 0 0 0 1px #0078d4;
+}
+
+/* Кнопки */
 button {
-    padding: 8px 12px;
-    background-color: #0078d4;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-right: 5px;
-    margin-top: 5px;
-    font-size: 13px;
+  padding: 8px 16px;
+  background-color: #0078d4;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.2s;
 }
 
 button:hover {
-    background-color: #005a9e;
+  background-color: #106ebe;
+}
+
+button:active {
+  background-color: #005a9e;
 }
 
 button:disabled {
-    background-color: #c8c8c8;
-    cursor: not-allowed;
+  background-color: #c8c8c8;
+  cursor: not-allowed;
 }
 
-.response-area {
-    margin-top: 10px;
+/* Область чата */
+.chat-area {
+  height: 250px;
+  overflow-y: auto;
+  padding: 12px;
+  background-color: #faf9f8;
+  border: 1px solid #e1dfdd;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  flex: 1;
+  max-height: 300px;
+}
+
+/* Сообщения в чате */
+.message {
+  margin-bottom: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.user-message {
+  background-color: #e3f2fd;
+  margin-left: 15px;
+  border-left: 3px solid #2196f3;
+}
+
+.ai-message {
+  background-color: #f5f5f5;
+  margin-right: 15px;
+  border-left: 3px solid #4caf50;
+}
+
+.temp-message {
+  background-color: #fff3cd;
+  border-left: 3px solid #ffc107;
+  font-style: italic;
+}
+
+.message-header {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.message-body {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  line-height: 1.4;
+}
+
+/* Выделенный фрагмент */
+.selected-fragment {
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 6px;
+  background-color: #f0f8ff;
+  border: 1px solid #b8daff;
+  font-size: 12px;
+  color: #333;
+}
+
+.selected-fragment__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.selected-fragment__title {
+  font-weight: 600;
+  font-size: 12px;
+  color: #0066cc;
+}
+
+.selected-fragment__close {
+  border: none;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+  padding: 2px 6px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1;
+  border-radius: 3px;
+}
+
+.selected-fragment__close:hover {
+  background-color: #e6f3ff;
+  color: #000;
+}
+
+.selected-fragment__body {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 12px;
+  color: #444;
+  background: white;
+  padding: 6px;
+  border-radius: 3px;
+  border: 1px solid #e0e0e0;
+}
+
+/* Область ввода */
+.chat-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chat-input textarea {
+  min-height: 60px;
+  resize: vertical;
+  max-height: 120px;
+}
+
+.button-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.button-group button {
+  flex-shrink: 0;
+}
+
+/* Подсказки */
+.hint {
+  font-size: 11px;
+  color: #666;
+  margin-top: 5px;
+  font-style: italic;
+}
+
+/* Анимации */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Скроллбар */
+.chat-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-area::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.chat-area::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.chat-area::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Адаптивность для узкой панели */
+@media (max-width: 400px) {
+  body {
     padding: 10px;
-    background-color: #f4f4f4;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    min-height: 40px;
+  }
+  
+  .button-group {
+    flex-direction: column;
+  }
+  
+  .button-group button {
+    width: 100%;
+  }
 }
 
-#suggestion-box {
-    margin-top: 10px;
+/* Состояния загрузки */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Улучшенный вид для label */
+label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+  color: #323130;
+  font-size: 13px;
 }

@@ -2,45 +2,519 @@
 <html>
 <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Word AI Plugin</title>
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    
+    <style>
+        * { box-sizing: border-box; }
+        
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          padding: 10px;
+          margin: 0;
+          background-color: #f5f5f5;
+          line-height: 1.4;
+          font-size: 13px;
+        }
 
-    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
-    <link rel="stylesheet" href="taskpane.css" type="text/css" />
+        #app-body {
+          display: block !important;
+          height: calc(100vh - 20px);
+        }
+
+        h2 {
+          margin: 0 0 15px 0;
+          color: #323130;
+          font-size: 20px;
+          font-weight: 600;
+          text-align: center;
+          background: linear-gradient(45deg, #0078d4, #106ebe);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        /* Вкладки */
+        .tab-buttons {
+          display: flex;
+          gap: 2px;
+          margin-bottom: 10px;
+          background: #e9ecef;
+          border-radius: 8px;
+          padding: 3px;
+        }
+
+        .tab-button {
+          flex: 1;
+          padding: 8px 12px;
+          background: transparent;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 12px;
+          font-weight: 500;
+          color: #495057;
+          transition: all 0.2s;
+        }
+
+        .tab-button.active {
+          background: #0078d4;
+          color: white;
+          box-shadow: 0 2px 8px rgba(0, 120, 212, 0.3);
+        }
+
+        .tab-content {
+          display: none;
+          background: white;
+          padding: 15px;
+          border-radius: 8px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+          height: calc(100vh - 120px);
+          overflow-y: auto;
+        }
+
+        .tab-content.active {
+          display: flex;
+          flex-direction: column;
+        }
+
+        h3 {
+          margin: 0 0 15px 0;
+          color: #495057;
+          font-size: 16px;
+          font-weight: 600;
+          border-bottom: 1px solid #dee2e6;
+          padding-bottom: 8px;
+        }
+
+        .section {
+          background: #f8f9fa;
+          padding: 15px;
+          border-radius: 8px;
+          margin-bottom: 15px;
+          border: 1px solid #e9ecef;
+        }
+
+        /* Поля ввода */
+        input, textarea, select {
+          width: 100%;
+          padding: 10px 12px;
+          border: 1px solid #ced4da;
+          border-radius: 6px;
+          margin-bottom: 10px;
+          font-family: inherit;
+          font-size: 13px;
+          background: white;
+          transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+          outline: none;
+          border-color: #0078d4;
+          box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.2);
+        }
+
+        /* Кнопки */
+        button {
+          padding: 10px 16px;
+          background: #0078d4;
+          color: white;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 13px;
+          font-weight: 500;
+          transition: all 0.2s;
+          margin-right: 8px;
+          margin-bottom: 8px;
+        }
+
+        button:hover {
+          background: #106ebe;
+          transform: translateY(-1px);
+        }
+
+        button.success { background: #28a745; }
+        button.success:hover { background: #218838; }
+        
+        button.danger { background: #dc3545; }
+        button.danger:hover { background: #c82333; }
+        
+        button.secondary { background: #6c757d; }
+        button.secondary:hover { background: #5a6268; }
+
+        /* Чат */
+        .chat-area {
+          flex: 1;
+          overflow-y: auto;
+          padding: 12px;
+          background: #fafbfc;
+          border: 1px solid #e1e8ed;
+          border-radius: 8px;
+          margin-bottom: 10px;
+          min-height: 200px;
+        }
+
+        .message {
+          margin-bottom: 12px;
+          animation: slideUp 0.3s ease;
+        }
+
+        .user-message .message-body {
+          background: #0078d4;
+          color: white;
+          padding: 10px 15px;
+          border-radius: 18px 18px 4px 18px;
+          margin-left: 20px;
+          box-shadow: 0 2px 8px rgba(0, 120, 212, 0.2);
+        }
+
+        .ai-message .message-body {
+          background: white;
+          color: #495057;
+          padding: 10px 15px;
+          border-radius: 18px 18px 18px 4px;
+          margin-right: 20px;
+          border: 1px solid #e9ecef;
+          box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+        }
+
+        .temp-message .message-body {
+          background: #fff3cd;
+          border: 1px solid #ffeaa7;
+          font-style: italic;
+          animation: pulse 1.5s infinite;
+        }
+
+        .message-header {
+          font-size: 11px;
+          color: #6c757d;
+          margin-bottom: 5px;
+          font-weight: 600;
+        }
+
+        /* Выделенный фрагмент */
+        .selected-fragment {
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          border-radius: 10px;
+          padding: 12px;
+          margin-bottom: 10px;
+          color: white;
+          box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .selected-fragment__header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 8px;
+        }
+
+        .selected-fragment__title {
+          font-weight: 600;
+          font-size: 13px;
+        }
+
+        .selected-fragment__close {
+          background: rgba(255,255,255,0.2);
+          color: white;
+          border: none;
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          cursor: pointer;
+          font-size: 14px;
+        }
+
+        .selected-fragment__body {
+          background: rgba(255,255,255,0.15);
+          padding: 8px;
+          border-radius: 6px;
+          font-size: 12px;
+        }
+
+        /* Шаблоны */
+        .template-item {
+          background: white;
+          border: 1px solid #dee2e6;
+          border-radius: 8px;
+          padding: 15px;
+          margin-bottom: 15px;
+          box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+        }
+
+        .template-item h4 {
+          margin: 0 0 10px 0;
+          color: #0078d4;
+          font-size: 14px;
+        }
+
+        .block-item {
+          background: #f8f9fa;
+          border: 1px solid #e9ecef;
+          border-radius: 6px;
+          padding: 10px;
+          margin-bottom: 8px;
+        }
+
+        .block-name {
+          font-weight: 600;
+          color: #495057;
+          font-size: 13px;
+        }
+
+        .block-prompt {
+          color: #6c757d;
+          font-size: 11px;
+          margin-top: 5px;
+          font-style: italic;
+        }
+
+        /* Результаты проверки */
+        .check-result {
+          border: 1px solid #dee2e6;
+          border-radius: 8px;
+          margin-bottom: 10px;
+          overflow: hidden;
+        }
+
+        .check-result.success { border-color: #28a745; }
+        .check-result.warning { border-color: #ffc107; }
+        .check-result.error { border-color: #dc3545; }
+
+        .check-result-header {
+          padding: 12px 15px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .check-result.success .check-result-header { background: #d4edda; color: #155724; }
+        .check-result.warning .check-result-header { background: #fff3cd; color: #856404; }
+        .check-result.error .check-result-header { background: #f8d7da; color: #721c24; }
+
+        .check-result-body {
+          padding: 15px;
+          background: white;
+          display: none;
+        }
+
+        .check-result-body.expanded {
+          display: block;
+        }
+
+        /* Прогресс бар */
+        .progress-bar {
+          width: 100%;
+          height: 8px;
+          background: #e9ecef;
+          border-radius: 4px;
+          margin: 10px 0;
+          overflow: hidden;
+        }
+
+        .progress-fill {
+          height: 100%;
+          background: linear-gradient(45deg, #28a745, #20c997);
+          transition: width 0.3s ease;
+          border-radius: 4px;
+        }
+
+        /* Анимации */
+        @keyframes slideUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.6; }
+        }
+
+        /* Адаптивность */
+        .button-group {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .chat-input {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .hint {
+          font-size: 11px;
+          color: #6c757d;
+          font-style: italic;
+          text-align: center;
+          margin-top: 5px;
+        }
+
+        label {
+          display: block;
+          margin-bottom: 5px;
+          font-weight: 500;
+          color: #495057;
+          font-size: 13px;
+        }
+    </style>
 </head>
-
 <body>
-    <main id="app-body" style="display: none; flex-direction: column;">
-        <h2>Word AI Ассистент</h2>
-
-        <div class="settings-section">
-            <label for="apiKey">OpenRouter API Ключ:</label>
-            <input type="password" id="apiKey" placeholder="Введите ваш ключ..." />
-            <button id="saveKey">Сохранить</button>
+    <div id="app-body">
+        <h2>⚖️ Юридический ИИ Ассистент</h2>
+        
+        <!-- Навигация по вкладкам -->
+        <div class="tab-buttons">
+            <button class="tab-button active" data-tab="chat">💬 Чат</button>
+            <button class="tab-button" data-tab="templates">📋 Шаблоны</button>
+            <button class="tab-button" data-tab="check">🔍 Проверка</button>
+            <button class="tab-button" data-tab="settings">⚙️ Настройки</button>
         </div>
 
-        <hr />
+        <!-- ВКЛАДКА 1: ЧАТ С ИИ -->
+        <div class="tab-content active" id="tab-chat">
+            <!-- Область чата -->
+            <div class="chat-area" id="chatHistory"></div>
+            
+            <!-- Выделенный фрагмент -->
+            <div class="selected-fragment" id="selectedFragment" style="display: none;">
+                <div class="selected-fragment__header">
+                    <span class="selected-fragment__title">📄 Выделенный фрагмент</span>
+                    <button class="selected-fragment__close" id="closeFragment">×</button>
+                </div>
+                <div class="selected-fragment__body" id="selectedText"></div>
+            </div>
 
-        <div class="feature-section">
-            <h3>Задать вопрос модели</h3>
-            <textarea id="question" rows="4" placeholder="Спросите что-нибудь у модели..."></textarea>
-            <button id="askButton">Спросить</button>
-            <div id="answer" class="response-area"></div>
+            <!-- Ввод сообщений -->
+            <div class="chat-input">
+                <textarea id="chatInput" placeholder="Введите сообщение или выделите текст..." rows="3"></textarea>
+                <div class="button-group">
+                    <button id="sendChat">📤 Отправить</button>
+                    <button id="improveSelected" style="display: none;">✨ Улучшить</button>
+                    <button id="replaceSelected" style="display: none;" class="success">🔄 Заменить</button>
+                </div>
+            </div>
+            <p class="hint">💡 Ctrl+Enter для отправки | Выделите текст для быстрого анализа</p>
         </div>
 
-        <hr />
+        <!-- ВКЛАДКА 2: ШАБЛОНЫ -->
+        <div class="tab-content" id="tab-templates">
+            <!-- Создание нового шаблона -->
+            <div class="section">
+                <h3>➕ Создать новый шаблон</h3>
+                <input type="text" id="templateName" placeholder="Название шаблона (например: Договор подряда)">
+                <button id="createTemplate">📝 Создать шаблон</button>
+            </div>
 
-        <div class="feature-section">
-            <h3>Улучшить текст</h3>
-            <button id="improveButton">Улучшить выделенный текст</button>
-            <div id="suggestion-box" style="display:none;">
-                <h4>Предложенная версия:</h4>
-                <div id="suggestion" class="response-area"></div>
-                <button id="applyButton">Применить</button>
-                <button id="cancelButton">Отменить</button>
+            <!-- Выбор существующего шаблона -->
+            <div class="section">
+                <h3>📋 Управление шаблонами</h3>
+                <select id="templateSelect">
+                    <option value="">-- Выберите шаблон --</option>
+                </select>
+                <div class="button-group">
+                    <button id="loadTemplate">📂 Загрузить</button>
+                    <button id="deleteTemplate" class="danger">🗑️ Удалить</button>
+                </div>
+            </div>
+
+            <!-- Редактирование блоков шаблона -->
+            <div id="templateEditor" style="display: none;">
+                <div class="section">
+                    <h3>🔧 Редактирование шаблона: <span id="currentTemplateName"></span></h3>
+                    
+                    <!-- Список блоков -->
+                    <div id="blocksList"></div>
+                    
+                    <!-- Добавление нового блока -->
+                    <h4>➕ Добавить блок проверки</h4>
+                    <input type="text" id="blockName" placeholder="Название блока (например: Ответственность заказчика)">
+                    <textarea id="blockPrompt" placeholder="Промпт для проверки этого блока..." rows="3"></textarea>
+                    <button id="addBlock">➕ Добавить блок</button>
+                </div>
             </div>
         </div>
-    </main>
+
+        <!-- ВКЛАДКА 3: ПРОВЕРКА ДОКУМЕНТА -->
+        <div class="tab-content" id="tab-check">
+            <!-- Выбор шаблона для проверки -->
+            <div class="section">
+                <h3>🔍 Проверка документа по шаблону</h3>
+                <select id="checkTemplateSelect">
+                    <option value="">-- Выберите шаблон для проверки --</option>
+                </select>
+                <div class="button-group">
+                    <button id="startDocumentCheck">🚀 Начать проверку</button>
+                    
+                </div>
+            </div>
+
+            <!-- Прогресс проверки -->
+            <div id="checkProgress" style="display: none;">
+                <h4>⏳ Прогресс проверки</h4>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div id="currentBlock">Подготовка...</div>
+            </div>
+
+            <!-- Результаты проверки -->
+            <div id="checkResults"></div>
+        </div>
+
+        <!-- ВКЛАДКА 4: НАСТРОЙКИ -->
+        <div class="tab-content" id="tab-settings">
+            <!-- Настройки ИИ -->
+            <div class="section">
+                <h3>🤖 Настройки ИИ</h3>
+                
+                <label for="aiProvider">Провайдер ИИ:</label>
+                <select id="aiProvider">
+                    <option value="openrouter">OpenRouter (облачный)</option>
+                    <option value="perplexity">Perplexity (с источниками)</option>
+                    <option value="perplexica">Perplexica (локальный)</option>
+                </select>
+
+                <label for="apiKey">API ключ:</label>
+                <input type="password" id="apiKey" placeholder="Введите ваш API ключ">
+                
+                <!-- Настройки Perplexica -->
+                <div id="perplexicaSettings" style="display: none;">
+                    <label for="perplexicaUrl">URL Perplexica сервера:</label>
+                    <input type="text" id="perplexicaUrl" placeholder="http://msa-aiar01-ap02.office.finam.ru:3001" value="">
+                </div>
+
+                <button id="saveSettings">💾 Сохранить настройки</button>
+                <button id="testConnection" class="secondary">🔌 Тест соединения</button>
+            </div>
+
+            <!-- Настройки форматирования -->
+            <div class="section">
+                <h3>📝 Форматирование</h3>
+                <label>
+                    <input type="checkbox" id="preserveFormatting" checked> 
+                    Сохранять форматирование Word
+                </label>
+                <label>
+                    <input type="checkbox" id="convertMarkdown" checked> 
+                    Конвертировать Markdown в Word формат
+                </label>
+                <label>
+                    <input type="checkbox" id="addSources" checked> 
+                    Добавлять ссылки на источники (Perplexity/Perplexica)
+                </label>
+            </div>
+
+            <!-- Информация -->
+            <div class="section">
+                <h3>ℹ️ Информация</h3>
+                <p><strong>Версия:</strong> 2.0.0</p>
+                <p><strong>Статус API:</strong> <span id="apiStatus">Не подключен</span></p>
+                <p><strong>Активный шаблон:</strong> <span id="activeTemplate">Не выбран</span></p>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
